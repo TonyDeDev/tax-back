@@ -86,7 +86,9 @@ They apply to the security as a whole: the pool and every registered account hol
 ## Sale Preview
 
 - "What if I sell?" adds one hypothetical sale from the pooled non-registered position today, settling
-  T+1 (weekends skipped, holidays not modelled), and runs the whole engine again.
+  T+1 (weekends and TSX holidays skipped), and runs the whole engine again.
+  Holidays on a weekend move to the next free weekday, as the TSX observes them.
+  U.S.-only holidays are not modelled, so a U.S. listing may settle a day later at the broker.
 - It shows the gain, the tax at the user's marginal rate, any purchase in the last 30 days that would
   make a loss superficial (TFSA and RRSP included), and the date before which not to rebuy.
 
@@ -119,6 +121,8 @@ They apply to the security as a whole: the pool and every registered account hol
   sale absorb it before any pre-sale purchase that this disposition may itself have sold.
 - A sale whose window has not closed yet is reported with `status: "pending"`: the outcome still
   depends on what the user does next. It becomes `final` once the window end has passed.
+- A loss with nothing bought back yet, whose window is still open, raises `superficial_loss_window_open`:
+  buying the security again in any account by the window end would deny it. The Hub lists it with that date.
 
 ## Dividends
 

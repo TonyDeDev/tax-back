@@ -47,6 +47,14 @@ export function formatDate(iso: string): string {
   );
 }
 
+/** "March 4, 2025": the way CRA writes dates on the schedules, for labels that mirror a form line. */
+export function formatLongDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1)),
+  );
+}
+
 export type Direction = "gain" | "loss" | "flat";
 
 export function directionOf(value: NumericInput): Direction {

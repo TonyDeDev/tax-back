@@ -6,6 +6,7 @@ export interface WarningView {
     | "opening_balance_needed"
     | "superficial_loss_lost_forever"
     | "superficial_loss_pending"
+    | "superficial_loss_window_open"
     | "unsupported_transfer"
     | "transfer_unmatched"
     | "transfer_value_missing"
@@ -36,6 +37,10 @@ export function warningMessage(w: WarningView, hidden = false): string {
     case "superficial_loss_pending":
       return `${symbol}: a capital loss is denied as superficial for now. It is final once the 30-day window ends${
         w.dueDate ? ` on ${formatDate(w.dueDate)}` : ""
+      }.`;
+    case "superficial_loss_window_open":
+      return `${symbol}: a capital loss is allowed only if you do not buy ${symbol} again in any account, TFSA and RRSP included${
+        w.dueDate ? `, until after ${formatDate(w.dueDate)}` : " within 30 days of the sale"
       }.`;
     case "unsupported_transfer":
       return `${symbol}: a transfer between accounts was found. Refresh to apply the newer transfer rules.`;
@@ -79,6 +84,13 @@ export function warningAttention(w: WarningView, hidden = false): AttentionItem 
       return {
         tone: "neutral",
         text: `${symbol}: superficial loss pending${w.dueDate ? ` until ${formatDate(w.dueDate)}` : ""}`,
+        href: `${security}#audit`,
+        linkLabel: "Review",
+      };
+    case "superficial_loss_window_open":
+      return {
+        tone: "neutral",
+        text: `${symbol}: do not buy back${w.dueDate ? ` until after ${formatDate(w.dueDate)}` : " for 30 days"}`,
         href: `${security}#audit`,
         linkLabel: "Review",
       };

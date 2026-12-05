@@ -1,10 +1,10 @@
 import type { YearConfig } from "./config/rates";
-import { yearOf } from "./dates";
+import { addDays, yearOf } from "./dates";
 import { D, ZERO, type Dec } from "./decimal";
 import { incomeFromDividend } from "./dividends";
 import { dedupeSplits, pairTransfers } from "./ledger";
 import { isRegistered } from "./registered";
-import { assessSuperficialLoss, buildHeldTimeline, type Acquisition } from "./superficial";
+import { SUPERFICIAL_WINDOW_DAYS, assessSuperficialLoss, buildHeldTimeline, type Acquisition } from "./superficial";
 import type {
   AcbEvent,
   AcbPosition,
@@ -482,6 +482,18 @@ export function runLedger(
               windowEnd: assessment.windowEnd,
               replacements,
             });
+          } else {
+            // Nothing bought yet, but the window is still open: a purchase by its end would deny the loss.
+            const windowEnd = addDays(entry.settlementDate, SUPERFICIAL_WINDOW_DAYS);
+            if (windowEnd > asOfDate) {
+              run.warnings.push({
+                type: "superficial_loss_window_open",
+                securityId: entry.securityId,
+                symbol: entry.symbol,
+                entryId: entry.id,
+                windowEnd,
+              });
+            }
           }
         }
 

@@ -16,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { YearNav } from "@/components/year-nav";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/account-types";
 import { ROOM_SOURCE_LABELS } from "@/lib/contribution-labels";
-import { formatDate } from "@/lib/format";
+import { formatLongDate } from "@/lib/format";
 import { requireUser } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { ensureDemoSeeded } from "@/server/demo/seed";
@@ -121,6 +121,8 @@ function TfsaCard({ s, view, readOnly }: { s: PlanSummary; view: ContributionsVi
   const { year } = view;
   const known = s.openingRoomCad !== null;
   const over = known && new D(s.roomRemainingCad ?? 0).isNegative();
+  // A withdrawal that removes an excess only cancels it, so it does not come back as new room.
+  const excessRemoved = new D(s.withdrawalsCad).minus(s.restoredNextYearCad ?? 0);
   return (
     <PlanCard
       id="tfsa"
@@ -146,6 +148,9 @@ function TfsaCard({ s, view, readOnly }: { s: PlanSummary; view: ContributionsVi
         <Details
           rows={[
             ["Withdrawn", <Money key="w" value={s.withdrawalsCad} />],
+            ...(excessRemoved.gt(0)
+              ? ([["Of that, taken out to remove an excess", <Money key="x" value={excessRemoved.toFixed(2)} />]] as [string, ReactNode][])
+              : []),
             [`Added back to your room on January 1, ${year + 1}`, <Money key="r" value={s.restoredNextYearCad ?? "0"} />],
           ]}
         />
@@ -197,7 +202,7 @@ function RrspCard({ s, view, readOnly }: { s: PlanSummary; view: ContributionsVi
       id="rrsp"
       title="RRSP"
       source={s.roomSource}
-      description={`Contributions made until ${formatDate(deadline)} count for ${year}. They go on Schedule 7 even when you do not deduct them.`}
+      description={`Contributions made until ${formatLongDate(deadline)} count for ${year}. They go on Schedule 7 even when you do not deduct them.`}
     >
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Figure label={`Deduction limit for ${year}`}>{s.deductionLimitCad ? <Money value={s.deductionLimitCad} /> : "Unknown"}</Figure>
@@ -210,8 +215,8 @@ function RrspCard({ s, view, readOnly }: { s: PlanSummary; view: ContributionsVi
       <Details
         rows={[
           ["Unused contributions from earlier years", <Money key="u" value={s.unusedFromPriorCad ?? "0"} />],
-          [`Contributed ${formatDate(periodStart)} to December 31`, <Money key="p1" value={s.periodOneCad ?? "0"} />],
-          [`Contributed January 1 to ${formatDate(deadline)}`, <Money key="p2" value={s.periodTwoCad ?? "0"} />],
+          [`Contributed ${formatLongDate(periodStart)} to December 31, ${year}`, <Money key="p1" value={s.periodOneCad ?? "0"} />],
+          [`Contributed January 1 to ${formatLongDate(deadline)}`, <Money key="p2" value={s.periodTwoCad ?? "0"} />],
           ["Unused contributions to carry forward", s.carryForwardCad ? <Money key="c" value={s.carryForwardCad} /> : "Unknown"],
           [`Unused room left for ${year + 1}`, s.unusedRoomCad ? <Money key="r" value={s.unusedRoomCad} /> : "Unknown"],
           ...(isPositive(s.withdrawalsCad)
@@ -229,7 +234,8 @@ function RrspCard({ s, view, readOnly }: { s: PlanSummary; view: ContributionsVi
       {s.roomSource === "unknown" && (
         <Notice tone="muted">
           Your deduction limit is on your {year - 1} notice of assessment. Without it Snap Tax Back cannot work out the deduction, so
-          it is left off your return.
+          it is left off your return. To estimate it from earned income instead, first enter your {year - 1} deduction limit on the{" "}
+          {year - 1} page, or 0 if you had no RRSP room before.
         </Notice>
       )}
       <FormSection title="From your notice of assessment">

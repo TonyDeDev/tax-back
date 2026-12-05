@@ -225,6 +225,11 @@ export type Warning =
       /** The denial is only settled once this date has passed. */
       windowEnd: string;
     }
+  /**
+   * A sale at a loss whose 30-day window is still open with nothing denied yet: buying the security
+   * again in any account (TFSA and RRSP included) by `windowEnd` would make the loss superficial.
+   */
+  | { type: "superficial_loss_window_open"; securityId: string; symbol: string; entryId: string; windowEnd: string }
   /** A transfer with no counterpart in another connected account: the other side is unknown. */
   | { type: "transfer_unmatched"; securityId: string; symbol: string; entryId: string; direction: "in" | "out" }
   /** A transfer across the registered boundary arrived without a fair market value, so it was not applied. */

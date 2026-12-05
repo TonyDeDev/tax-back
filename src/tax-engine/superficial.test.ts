@@ -159,6 +159,23 @@ describe("superficial loss status", () => {
     expect(r.superficialLosses[0]!.status).toBe("final");
     expect(r.warnings.map((w) => w.type)).not.toContain("superficial_loss_pending");
   });
+
+  it("warns not to buy back while the window of an unreplaced loss is open", () => {
+    // Sold at a loss on December 22, settling the 23rd: buying back by January 22 would deny it.
+    const ledger = [original(), entry({ kind: "sell", date: "2025-12-22", settle: "2025-12-23", qty: 100, price: 6 })];
+    const open = computeTax({ ledger, fx: flatFx(), asOfDate: "2025-12-29" });
+    expect(open.superficialLosses).toHaveLength(0);
+    expect(open.warnings).toContainEqual(expect.objectContaining({ type: "superficial_loss_window_open", windowEnd: "2026-01-22" }));
+
+    const closed = computeTax({ ledger, fx: flatFx(), asOfDate: "2026-01-22" });
+    expect(closed.warnings.map((w) => w.type)).not.toContain("superficial_loss_window_open");
+  });
+
+  it("does not warn after a sale at a gain", () => {
+    const ledger = [original(), entry({ kind: "sell", date: "2025-12-22", qty: 100, price: 12 })];
+    const r = computeTax({ ledger, fx: flatFx(), asOfDate: "2025-12-29" });
+    expect(r.warnings.map((w) => w.type)).not.toContain("superficial_loss_window_open");
+  });
 });
 
 describe("split reporting", () => {

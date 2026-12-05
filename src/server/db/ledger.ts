@@ -448,6 +448,7 @@ export function toDerivedRows(
         case "registered_transfer_loss_denied":
           return { ...base, amountCad: moneyText(w.amountCad) };
         case "superficial_loss_pending":
+        case "superficial_loss_window_open":
           return { ...base, dueDate: w.windowEnd };
         default:
           return base;

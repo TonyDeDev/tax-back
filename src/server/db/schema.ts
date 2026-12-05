@@ -97,6 +97,7 @@ export const WARNING_TYPES = [
   "opening_balance_needed",
   "superficial_loss_lost_forever",
   "superficial_loss_pending",
+  "superficial_loss_window_open",
   /** No longer produced; kept so rows written before transfers were supported still load. */
   "unsupported_transfer",
   "transfer_unmatched",
@@ -924,7 +925,7 @@ export const taxWarnings = pgTable(
     shortfallQuantity: quantity("shortfall_quantity"),
     /** Amount lost, for `superficial_loss_lost_forever`. */
     amountCad: money("amount_cad"),
-    /** Window end, for `superficial_loss_pending`. */
+    /** Window end, for `superficial_loss_pending` and `superficial_loss_window_open`. */
     dueDate: day("due_date"),
   },
   (t) => [

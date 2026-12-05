@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBusinessDay } from "./dates";
+import { nextBusinessDay, settlementHolidays } from "./dates";
 import { D } from "./decimal";
 import { computeTax } from "./index";
 import { d, entry, flatFx } from "./test-helpers";
@@ -341,5 +341,38 @@ describe("dates", () => {
     expect(nextBusinessDay("2025-06-05")).toBe("2025-06-06");
     expect(nextBusinessDay("2025-06-06")).toBe("2025-06-09");
     expect(nextBusinessDay("2025-06-07")).toBe("2025-06-09");
+  });
+
+  it("skips TSX holidays, so a December 31 trade settles in the new year's first business day", () => {
+    expect(nextBusinessDay("2025-12-31")).toBe("2026-01-02");
+    expect(nextBusinessDay("2025-12-24")).toBe("2025-12-29");
+    expect(nextBusinessDay("2025-04-17")).toBe("2025-04-21"); // Good Friday
+    expect(nextBusinessDay("2025-06-30")).toBe("2025-07-02"); // Canada Day
+  });
+
+  it("lists the TSX holidays for 2025", () => {
+    expect([...settlementHolidays(2025)].sort()).toEqual([
+      "2025-01-01",
+      "2025-02-17",
+      "2025-04-18",
+      "2025-05-19",
+      "2025-07-01",
+      "2025-08-04",
+      "2025-09-01",
+      "2025-10-13",
+      "2025-12-25",
+      "2025-12-26",
+    ]);
+  });
+
+  it("moves weekend holidays to the next free weekday", () => {
+    // 2021: Christmas on Saturday, Boxing Day on Sunday. 2022: New Year's Day on Saturday.
+    expect(settlementHolidays(2021).has("2021-12-27")).toBe(true);
+    expect(settlementHolidays(2021).has("2021-12-28")).toBe(true);
+    expect(settlementHolidays(2022).has("2022-01-03")).toBe(true);
+    // 2018: Canada Day on Sunday. 2020: Boxing Day on Saturday. Victoria Day when May 25 is a Monday (2026: May 18).
+    expect(settlementHolidays(2018).has("2018-07-02")).toBe(true);
+    expect(settlementHolidays(2020).has("2020-12-28")).toBe(true);
+    expect(settlementHolidays(2026).has("2026-05-18")).toBe(true);
   });
 });

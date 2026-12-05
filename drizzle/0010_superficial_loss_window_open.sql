@@ -1,0 +1,2 @@
+ALTER TABLE "tax_warnings" DROP CONSTRAINT "tax_warnings_type_check";--> statement-breakpoint
+ALTER TABLE "tax_warnings" ADD CONSTRAINT "tax_warnings_type_check" CHECK (type IN ('opening_balance_needed', 'superficial_loss_lost_forever', 'superficial_loss_pending', 'superficial_loss_window_open', 'unsupported_transfer', 'transfer_unmatched', 'transfer_value_missing', 'registered_transfer_loss_denied', 'roc_without_position', 'split_reported_twice', 'assumed_year_config'));

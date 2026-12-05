@@ -5,6 +5,7 @@ import {
   MASKED_MONEY,
   formatCompactMoney,
   formatDate,
+  formatLongDate,
   formatMoney,
   formatPercent,
   formatQuantity,
@@ -41,6 +42,7 @@ describe("format", () => {
     expect(formatQuantity("1000.123456")).toBe("1,000.1235");
     expect(formatPercent(0.5)).toBe("50.0%");
     expect(formatDate("2025-03-03")).toBe("Mar 3, 2025");
+    expect(formatLongDate("2026-03-02")).toBe("March 2, 2026");
     expect(formatShortDate("2025-03-03")).toBe("Mar 3");
     expect(formatShortDate("2025-03-03", true)).toBe("Mar 3, 2025");
   });
